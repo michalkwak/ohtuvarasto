@@ -67,7 +67,10 @@ def test_invalid_warehouse_is_rejected(client, name, volume):
 def test_add_goods_caps_balance_at_volume(client):
     create_warehouse(client)
     response = client.post("/warehouses/1/add", data={"amount": "4"})
+
     assert response.status_code == 302
+    assert warehouses[1][1].saldo == 4
+
     client.post("/warehouses/1/add", data={"amount": "20"})
 
     assert warehouses[1][1].saldo == 10
@@ -76,10 +79,23 @@ def test_add_goods_caps_balance_at_volume(client):
 def test_take_goods_cannot_reduce_balance_below_zero(client):
     create_warehouse(client)
     client.post("/warehouses/1/add", data={"amount": "8"})
+    client.post("/warehouses/1/take", data={"amount": "3"})
+
+    assert warehouses[1][1].saldo == 5
+
     response = client.post("/warehouses/1/take", data={"amount": "20"})
 
     assert response.status_code == 302
     assert warehouses[1][1].saldo == 0
+
+
+@pytest.mark.parametrize("operation", ["add", "take"])
+def test_negative_amount_does_not_change_balance(client, operation):
+    create_warehouse(client)
+    client.post("/warehouses/1/add", data={"amount": "5"})
+    client.post(f"/warehouses/1/{operation}", data={"amount": "-2"})
+
+    assert warehouses[1][1].saldo == 5
 
 
 @pytest.mark.parametrize("operation", ["add", "take"])
