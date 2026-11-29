@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warehouse manager</title>
+  </head>
+  <body>
+    <h1>Warehouse manager</h1>
+
+    {% if error %}
+      <p role="alert">{{ error }}</p>
+    {% endif %}
+
+    <h2>Create a warehouse</h2>
+    <form action="{{ url_for('create_warehouse') }}" method="post">
+      <label>
+        Name
+        <input type="text" name="name" required>
+      </label>
+      <label>
+        Volume
+        <input type="number" name="volume" step="any" required>
+      </label>
+      <button type="submit">Create</button>
+    </form>
+
+    <h2>Warehouses</h2>
+    {% if warehouses %}
+      {% for item in warehouses %}
+        <section>
+          <h3>{{ item.name }}</h3>
+          <p>Volume: {{ item.warehouse.tilavuus }}</p>
+          <p>Balance: {{ item.warehouse.saldo }}</p>
+          <p>Free space: {{ item.warehouse.paljonko_mahtuu() }}</p>
+          <form action="{{ url_for('add_stock', warehouse_id=item.id) }}" method="post">
+            <label>
+              Amount
+              <input type="number" name="amount" step="any" required>
+            </label>
+            <button type="submit">Add</button>
+          </form>
+          <form action="{{ url_for('take_stock', warehouse_id=item.id) }}" method="post">
+            <label>
+              Amount
+              <input type="number" name="amount" step="any" required>
+            </label>
+            <button type="submit">Take</button>
+          </form>
+        </section>
+      {% endfor %}
+    {% else %}
+      <p>No warehouses yet</p>
+    {% endif %}
+  </body>
+</html>
