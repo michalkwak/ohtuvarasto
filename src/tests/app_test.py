@@ -93,8 +93,13 @@ def test_take_goods_cannot_reduce_balance_below_zero(client):
 def test_negative_amount_does_not_change_balance(client, operation):
     create_warehouse(client)
     client.post("/warehouses/1/add", data={"amount": "5"})
-    client.post(f"/warehouses/1/{operation}", data={"amount": "-2"})
+    response = client.post(
+        f"/warehouses/1/{operation}",
+        data={"amount": "-2"},
+    )
 
+    assert response.status_code == 400
+    assert b"Amount cannot be negative." in response.data
     assert warehouses[1][1].saldo == 5
 
 

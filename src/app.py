@@ -64,6 +64,8 @@ def add_goods(warehouse_id):
     amount = _parse_amount(request.form.get("amount"))
     if amount is None:
         return _render_error("Amount must be a number.")
+    if amount < 0:
+        return _render_error("Amount cannot be negative.")
 
     warehouse.lisaa_varastoon(amount)
     return redirect(url_for("index"))
@@ -75,6 +77,8 @@ def take_goods(warehouse_id):
     amount = _parse_amount(request.form.get("amount"))
     if amount is None:
         return _render_error("Amount must be a number.")
+    if amount < 0:
+        return _render_error("Amount cannot be negative.")
 
     warehouse.ota_varastosta(amount)
     return redirect(url_for("index"))
